@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>خلبان کوچولو؛ فرودگاه اعداد</title>
+<style>
+:root{
+  --sky:#9FDAF1; --sky2:#CFEFFA; --turq:#27B5B0; --turq-d:#0F7F7C;
+  --yellow:#FFD966; --yellow-s:#FFF3C4; --yellow-d:#D9A92B;
+  --green:#A9DDB4; --green-d:#3A8F5E; --ink:#17405A; --muted:#5F8499;
+  --coral:#EF8A80; --coral-d:#C4524A;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+input{-webkit-user-select:text;user-select:text}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#0E5F73;color:var(--ink);touch-action:manipulation;
+  font-family:"Vazirmatn","Vazir","IRANSansX","IRANSans","Shabnam","Samim",Tahoma,"Segoe UI","Noto Sans Arabic","Noto Naskh Arabic",Arial,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+button:focus-visible,input:focus-visible{outline:4px solid #FF9F1C;outline-offset:3px}
+svg{display:block}
+.ic{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+
+#stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center center;overflow:hidden;direction:rtl;
+  background:linear-gradient(180deg,var(--sky) 0%,var(--sky2) 52%,#EAF9F6 100%)}
+#bg{position:absolute;inset:0;pointer-events:none}
+.cloud{position:absolute;left:0;opacity:.92;animation:drift linear infinite}
+@keyframes drift{from{transform:translateX(-320px)}to{transform:translateX(1620px)}}
+.screen{position:absolute;inset:0;display:none}
+.screen.on{display:block;animation:scr .35s ease}
+@keyframes scr{from{opacity:0}to{opacity:1}}
+
+/* buttons */
+.btn{--bg:var(--turq);--sh:var(--turq-d);--fg:#fff;display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:68px;padding:0 36px;
+  border-radius:24px;font-weight:800;font-size:30px;color:var(--fg);background:var(--bg);box-shadow:0 6px 0 var(--sh);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(5px);box-shadow:0 1px 0 var(--sh)}
+.btn.yellow{--bg:var(--yellow);--sh:var(--yellow-d);--fg:var(--ink)}
+.btn.white{--bg:#fff;--sh:#9CC7D8;--fg:var(--ink)}
+.btn.green{--bg:#5DBB82;--sh:var(--green-d)}
+.btn.sm{min-height:58px;padding:0 22px;font-size:24px;border-radius:18px}
+.btn.icon{width:64px;min-height:60px;padding:0;border-radius:18px}
+.btn svg{width:32px;height:32px}
+
+/* start screen */
+.sun{position:absolute;left:70px;top:46px;width:120px;height:120px;border-radius:50%;background:#FFE58A;box-shadow:0 0 0 18px rgba(255,229,138,.35),0 0 0 40px rgba(255,229,138,.18)}
+.st-title{position:absolute;top:24px;left:0;right:0;text-align:center}
+.st-title h1{margin:0;font-size:100px;line-height:1.2;font-weight:900;color:#fff;text-shadow:0 5px 0 var(--turq-d),0 12px 0 rgba(23,64,90,.22)}
+.board{display:inline-block;margin-top:2px;padding:6px 46px 10px;background:var(--yellow);border:6px solid var(--ink);border-radius:20px;font-size:46px;font-weight:900;color:var(--ink);box-shadow:0 7px 0 rgba(23,64,90,.25)}
+.st-title p{margin:16px 0 0;font-size:30px;font-weight:700;color:var(--ink)}
+.cruise{position:absolute;top:292px;left:0;width:200px;height:100px;animation:cruise 17s linear infinite}
+@keyframes cruise{0%{transform:translate(-260px,0)}25%{transform:translate(260px,-14px)}50%{transform:translate(760px,6px)}75%{transform:translate(1130px,-10px)}100%{transform:translate(1500px,0)}}
+#go{position:absolute;left:50%;top:404px;margin-left:-250px;width:500px;min-height:104px;font-size:48px;border-radius:34px;box-shadow:0 9px 0 var(--yellow-d)}
+#go:active{box-shadow:0 2px 0 var(--yellow-d);transform:translateY(7px)}
+#go svg{width:56px;height:56px}
+.ground{position:absolute;left:0;right:0;bottom:0;height:200px;background:linear-gradient(#BDE8C8,#9DD6AD)}
+.tower{position:absolute;left:78px;top:306px;width:120px;height:300px}
+.terminal{position:absolute;left:860px;top:482px;width:360px;height:130px}
+.runway-s{position:absolute;left:0;right:0;bottom:28px;height:80px;background:#6F8E9C}
+.runway-s::after{content:"";position:absolute;left:0;right:0;top:37px;height:6px;background:repeating-linear-gradient(90deg,#fff 0 44px,transparent 44px 88px)}
+.parked{position:absolute;left:330px;bottom:62px;width:200px;height:100px}
+#fs{position:absolute;left:22px;bottom:130px}
+
+/* menu */
+#s-menu .hd{position:absolute;top:16px;right:40px;left:40px;display:flex;align-items:center;justify-content:space-between}
+#s-menu h2{margin:0;font-size:46px;font-weight:900}
+#s-menu .sp{width:196px}
+.cards{position:absolute;top:92px;right:55px;left:55px;height:238px;display:flex;gap:28px}
+.mcard{--c:var(--turq);--cd:var(--turq-d);flex:1;border-radius:32px;background:#fff;border:6px solid var(--c);box-shadow:0 9px 0 var(--cd);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:8px 12px;transition:transform .08s,box-shadow .08s}
+.mcard:active{transform:translateY(7px);box-shadow:0 2px 0 var(--cd)}
+.mcard.hundreds{--c:#F2C23C;--cd:var(--yellow-d)}
+.mcard.mixed{--c:#6CC48C;--cd:var(--green-d)}
+.mc-ic svg{width:116px;height:58px}
+.mc-t{font-size:38px;font-weight:900}
+.mc-ex{display:flex;align-items:center;gap:12px;font-size:46px;font-weight:900;direction:rtl;height:62px}
+.mc-ex i{font-style:normal;padding:0 14px;border-radius:16px;background:#EAF7FB}
+.mc-ex i.to{background:var(--c);color:#fff}
+.mcard.hundreds .mc-ex i.to{color:var(--ink)}
+.mc-ex svg{width:34px;height:34px;color:var(--muted)}
+.mc-ex.q{font-size:32px;white-space:nowrap}
+.mc-d{font-size:24px;font-weight:700;color:var(--muted)}
+.panel{position:absolute;top:350px;right:55px;left:55px;bottom:44px;border-radius:32px;background:rgba(255,255,255,.9);border:4px solid #fff;box-shadow:0 8px 0 #9CC7D8;padding:12px 30px}
+.grid{display:grid;grid-template-columns:1fr 1fr;column-gap:44px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:62px}
+.row label{font-size:24px;font-weight:800}
+.segs{display:flex;gap:8px}
+.seg{min-width:68px;height:52px;padding:0 16px;border-radius:16px;background:#E8F4F8;border:3px solid #BCD9E5;font-size:24px;font-weight:800;color:var(--ink)}
+.seg.on{background:var(--turq);border-color:var(--turq-d);color:#fff}
+.nrow{display:flex;align-items:center;gap:14px;margin-top:6px}
+.nrow label{font-size:24px;font-weight:800;white-space:nowrap}
+#names{display:flex;gap:12px;flex:1}
+#names input{flex:1;min-width:0;height:56px;border-radius:16px;border:3px solid #BCD9E5;background:#fff;font:inherit;font-size:26px;font-weight:800;text-align:center;color:var(--ink)}
+
+/* game */
+#topbar{position:absolute;top:0;left:0;right:0;height:84px;display:flex;align-items:center;gap:12px;padding:0 24px;background:rgba(255,255,255,.6)}
+.chips{flex:1;min-width:0;display:flex;gap:10px}
+.chip{flex:1;min-width:0;max-width:200px;height:60px;border-radius:18px;background:#fff;border:4px solid #CFE7F0;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 12px;font-weight:800}
+.chip .nm{font-size:22px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip .st{display:flex;align-items:center;gap:4px;font-size:30px;flex:none}
+.chip .st svg{width:30px;height:30px}
+.chip.on{border-color:var(--turq);background:#E7FAF8;box-shadow:0 4px 0 var(--turq-d)}
+.pill{height:58px;padding:0 18px;border-radius:18px;background:#fff;border:4px solid #CFE7F0;font-size:24px;font-weight:800;display:flex;align-items:center;gap:8px;white-space:nowrap}
+.pill svg{width:28px;height:28px}
+.pill.low{border-color:var(--coral);color:var(--coral-d)}
+#tbar{position:absolute;top:84px;left:0;right:0;height:8px;background:rgba(255,255,255,.55)}
+#tfill{height:100%;background:var(--turq);transform-origin:right center;transition:transform 1s linear}
+#card{position:absolute;top:106px;left:110px;right:110px;height:148px;border-radius:30px;background:#fff;box-shadow:0 8px 0 #9CC7D8;display:flex;overflow:hidden}
+#stub{width:290px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--yellow-s);border-left:5px dashed #D2B04A}
+#stub small{font-size:21px;font-weight:800;color:#8A6B12}
+#qnum{font-size:92px;line-height:1;font-weight:900}
+#ins{flex:1;min-width:0;padding:10px 26px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.meta{display:flex;gap:10px}
+.tag{font-size:21px;font-weight:800;padding:2px 14px;border-radius:12px;background:var(--turq);color:#fff}
+.tag.y{background:var(--yellow);color:var(--ink)}
+.ask{font-size:33px;font-weight:900;line-height:1.25}
+.kind{display:inline-block;padding:0 14px;border-radius:14px;background:var(--turq);color:#fff}
+.sub{font-size:24px;font-weight:800;color:var(--muted);line-height:1.3}
+.sub.ok{color:#2E7A4C}.sub.bad{color:var(--coral-d)}
+#lp{position:absolute;top:266px;left:110px;right:110px;height:276px;border-radius:30px;background:rgba(255,255,255,.92);border:4px solid #fff;box-shadow:0 8px 0 #9CC7D8;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-top:4px}
+#linebox{width:1000px;height:176px}
+#linebox svg{animation:scr .4s ease}
+.ph{width:960px;height:150px;margin:13px 20px;border:4px dashed #B7D6E3;border-radius:24px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:var(--muted);text-align:center;padding:0 30px}
+#explain{width:1000px;min-height:84px;text-align:center;font-size:25px;line-height:1.45;padding-top:4px}
+#explain p{margin:0}
+#explain p.v{font-weight:900}
+#rw{position:absolute;left:330px;right:330px;bottom:34px;height:66px;border-radius:12px;background:#6F8E9C}
+#rw::after{content:"";position:absolute;left:14px;right:14px;top:30px;height:6px;background:repeating-linear-gradient(90deg,#fff 0 36px,transparent 36px 72px)}
+.gate{position:absolute;bottom:8px;width:300px;height:148px;border-radius:30px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border:5px solid var(--ink);transition:transform .08s,box-shadow .08s}
+.gate:active{transform:translateY(6px)}
+#gL{left:30px}#gR{right:30px}
+.gate.lo{background:var(--turq);color:#fff;box-shadow:0 8px 0 var(--turq-d)}
+.gate.hi{background:var(--yellow);color:var(--ink);box-shadow:0 8px 0 var(--yellow-d)}
+.gate small{font-size:24px;font-weight:800}
+.gate b{font-size:76px;line-height:1.05;font-weight:900}
+.gate .mk{position:absolute;top:8px;right:10px;width:44px;height:44px;display:none}
+.gate .mk svg{width:44px;height:44px;stroke-width:4}
+.gate.ok{background:#5DBB82;color:#fff;box-shadow:0 8px 0 var(--green-d)}
+.gate.bad{background:var(--coral);color:#fff;box-shadow:0 8px 0 var(--coral-d);animation:shake .45s}
+.gate.ok .mk,.gate.bad .mk{display:block}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-12px)}40%{transform:translateX(10px)}60%{transform:translateX(-8px)}80%{transform:translateX(5px)}}
+#s-game.locked .gate{pointer-events:none}
+#flyplane{position:absolute;left:565px;top:552px;width:150px;height:75px;z-index:5;pointer-events:none}
+#nextBtn{position:absolute;left:500px;top:564px;width:280px;min-height:84px;font-size:32px;z-index:6}
+#pop{position:absolute;left:50%;top:250px;width:240px;margin-left:-120px;text-align:center;font-size:44px;font-weight:900;color:#B57F00;pointer-events:none;opacity:0;z-index:20}
+#pop svg{width:170px;height:170px;margin:0 auto}
+#pop.go{animation:pop 1.2s ease-out}
+@keyframes pop{0%{opacity:0;transform:scale(.3) translateY(40px)}25%{opacity:1;transform:scale(1.15) translateY(0)}70%{opacity:1;transform:scale(1) translateY(-20px)}100%{opacity:0;transform:scale(1) translateY(-70px)}}
+
+/* result */
+#s-result h2{position:absolute;top:18px;left:0;right:0;margin:0;text-align:center;font-size:52px;font-weight:900}
+#cert{position:absolute;left:40px;top:100px;width:760px;height:500px;background:#FFFDF2;border:12px solid #E9B949;border-radius:12px;box-shadow:0 10px 0 rgba(23,64,90,.2);padding:12px}
+#cert .in{position:relative;height:100%;border:3px dashed var(--turq);border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8px 36px}
+#cert .cp{width:150px;height:75px}
+#cert .c1{font-size:26px;font-weight:800;color:var(--muted);margin-top:2px}
+#cert .c2{font-size:62px;font-weight:900;color:var(--turq-d);line-height:1.25}
+#cert .c3{font-size:24px;font-weight:700;margin-top:2px}
+#cert .c4{font-size:52px;font-weight:900;line-height:1.3;padding:0 30px;border-bottom:5px solid var(--yellow);max-width:600px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#cert .c5{font-size:23px;font-weight:700;line-height:1.5;margin-top:8px;max-width:600px}
+#cert .c6{position:absolute;left:30px;right:30px;bottom:12px;display:flex;justify-content:space-between;align-items:flex-end;font-size:20px;font-weight:800;color:var(--muted)}
+#cert .seal{position:absolute;left:28px;top:20px;width:92px;height:92px;border-radius:50%;background:radial-gradient(#FFE9A0,#E9B949);border:5px solid #C98F00;display:flex;align-items:center;justify-content:center}
+#cert .seal svg{width:54px;height:54px}
+#cert .cs{position:absolute;top:22px;width:46px;height:46px}
+#cert .cs.r{right:24px}
+#rank{position:absolute;right:40px;top:100px;width:400px;display:flex;flex-direction:column;gap:10px}
+.rk{display:flex;align-items:center;gap:12px;height:82px;border-radius:22px;background:#fff;border:4px solid #CFE7F0;padding:0 14px;text-align:right}
+.rk.on{border-color:var(--turq);background:#E7FAF8;box-shadow:0 5px 0 var(--turq-d)}
+.rk .no{flex:none;width:46px;height:46px;border-radius:50%;background:var(--yellow);display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:900}
+.rk .rn{flex:1;min-width:0;font-size:26px;font-weight:900;display:flex;flex-direction:column;overflow:hidden}
+.rk .rn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rk .rn small{font-size:17px;font-weight:700;color:var(--muted);white-space:nowrap}
+.rk .rs{flex:none;display:flex;align-items:center;gap:4px;font-size:32px;font-weight:900}
+.rk .rs svg{width:34px;height:34px}
+#rbtns{position:absolute;right:40px;bottom:22px;width:400px;display:flex;flex-direction:column;gap:14px}
+#rbtns .btn{width:100%}
+#rhint{position:absolute;left:40px;top:618px;width:760px;text-align:center;font-size:23px;font-weight:700;color:var(--muted)}
+
+.credit{position:absolute;left:0;right:0;bottom:6px;text-align:center;font-size:21px;font-weight:800;color:var(--ink);pointer-events:none}
+#s-result .credit{right:auto;left:40px;width:760px;bottom:12px}
+#s-menu .credit{bottom:8px}
+#s-start .credit{bottom:3px;font-size:20px}
+/* modal */
+#modal{position:absolute;inset:0;background:rgba(23,64,90,.5);display:none;align-items:center;justify-content:center;z-index:50}
+#modal.on{display:flex}
+#mbox{background:#fff;border-radius:34px;padding:38px 46px 34px;max-width:760px;text-align:center;box-shadow:0 10px 0 rgba(0,0,0,.2)}
+#mtext{font-size:34px;font-weight:900;line-height:1.5;margin-bottom:26px}
+#mbox .btns{display:flex;gap:18px;justify-content:center}
+
+@media (prefers-reduced-motion:reduce){.cloud,.cruise{animation:none}.screen.on{animation:none}}
+@media print{
+  @page{size:A4 landscape;margin:10mm}
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  html,body{overflow:visible;height:auto;background:#fff}
+  #stage{position:static;transform:none!important;width:auto;height:auto;background:#fff;overflow:visible}
+  #bg,.screen,#modal{display:none!important}
+  #s-result{display:block!important;position:static;animation:none}
+  #s-result>*:not(#cert){display:none!important}
+  #cert{position:static;margin:0 auto;zoom:1.3;box-shadow:none}
+}
+</style>
+</head>
+<body>
+
+<!-- نمادها و تصاویر برداری (بدون فایل بیرونی) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-star" viewBox="0 0 24 24"><polygon points="12,1.8 15.2,8.4 22.4,9.4 17.2,14.5 18.4,21.7 12,18.3 5.6,21.7 6.8,14.5 1.6,9.4 8.8,8.4" fill="#FFC933" stroke="#C98F00" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11.5l9-8 9 8M5.5 10v10h4.5v-6h4v6h4.5V10"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9M20 4v5h-5"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="13.5" r="8"/><path d="M12 9v4.8l3 2M9.5 3h5"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M20 12H5M11 6l-6 6 6 6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5 5 11-11"/></symbol>
+    <symbol id="i-cross" viewBox="0 0 24 24"><path d="M5.5 5.5l13 13M18.5 5.5l-13 13"/></symbol>
+    <symbol id="i-fs" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+    <symbol id="i-fly" viewBox="0 0 24 24"><path d="M3 11l18-8-6 18-3-7.5z"/></symbol>
+
+    <symbol id="plane" viewBox="0 0 220 110">
+      <path d="M96 42L128 7H158L138 42Z" fill="#1E9D99" stroke="#17405A" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M30 48L12 10H42L72 44Z" fill="#27B5B0" stroke="#17405A" stroke-width="4" stroke-linejoin="round"/>
+      <path d="M24 60C24 46 36 40 56 40L168 40C198 40 214 50 214 61C214 72 198 82 168 82L56 82C36 82 24 74 24 60Z" fill="#fff" stroke="#17405A" stroke-width="4"/>
+      <path d="M36 66H196" stroke="#27B5B0" stroke-width="7" stroke-linecap="round"/>
+      <circle cx="70" cy="55" r="8" fill="#CFEFFF" stroke="#17405A" stroke-width="3"/>
+      <circle cx="98" cy="55" r="8" fill="#CFEFFF" stroke="#17405A" stroke-width="3"/>
+      <circle cx="126" cy="55" r="8" fill="#CFEFFF" stroke="#17405A" stroke-width="3"/>
+      <path d="M160 45Q184 45 194 56L160 56Z" fill="#CFEFFF" stroke="#17405A" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M94 76L122 106H152L136 74Z" fill="#FFD966" stroke="#17405A" stroke-width="4" stroke-linejoin="round"/>
+    </symbol>
+
+    <symbol id="cloud" viewBox="0 0 200 100">
+      <g fill="#fff"><circle cx="62" cy="60" r="30"/><circle cx="102" cy="46" r="36"/><circle cx="143" cy="60" r="30"/><rect x="36" y="60" width="132" height="30" rx="15"/></g>
+    </symbol>
+
+    <symbol id="tower" viewBox="0 0 120 300">
+      <rect x="44" y="118" width="32" height="182" fill="#fff" stroke="#17405A" stroke-width="4"/>
+      <rect x="44" y="170" width="32" height="14" fill="#FFD966"/><rect x="44" y="214" width="32" height="14" fill="#FFD966"/><rect x="44" y="258" width="32" height="14" fill="#FFD966"/>
+      <path d="M10 72L110 72L96 120L24 120Z" fill="#27B5B0" stroke="#17405A" stroke-width="4" stroke-linejoin="round"/>
+      <rect x="20" y="78" width="80" height="30" rx="6" fill="#CFEFFF" stroke="#17405A" stroke-width="3"/>
+      <rect x="2" y="56" width="116" height="16" rx="8" fill="#FFD966" stroke="#17405A" stroke-width="4"/>
+      <path d="M60 56V16" stroke="#17405A" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="60" cy="12" r="8" fill="#EF8A80" stroke="#17405A" stroke-width="3"/>
+    </symbol>
+
+    <symbol id="terminal" viewBox="0 0 360 130">
+      <rect x="10" y="30" width="340" height="100" rx="10" fill="#fff" stroke="#17405A" stroke-width="4"/>
+      <path d="M0 34L20 6H340L360 34Z" fill="#27B5B0" stroke="#17405A" stroke-width="4" stroke-linejoin="round"/>
+      <g fill="#CFEFFF" stroke="#17405A" stroke-width="3">
+        <rect x="30" y="52" width="46" height="34" rx="6"/><rect x="92" y="52" width="46" height="34" rx="6"/>
+        <rect x="222" y="52" width="46" height="34" rx="6"/><rect x="284" y="52" width="46" height="34" rx="6"/>
+      </g>
+      <rect x="154" y="62" width="52" height="68" rx="8" fill="#FFD966" stroke="#17405A" stroke-width="4"/>
+      <path d="M180 62V130" stroke="#17405A" stroke-width="3"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div id="viewport">
+<div id="stage">
+
+  <div id="bg" aria-hidden="true">
+    <svg class="cloud" style="top:150px;width:240px;height:120px;animation-duration:80s;animation-delay:-30s" viewBox="0 0 200 100"><use href="#cloud"/></svg>
+    <svg class="cloud" style="top:470px;width:180px;height:90px;animation-duration:64s;animation-delay:-8s;opacity:.7" viewBox="0 0 200 100"><use href="#cloud"/></svg>
+    <svg class="cloud" style="top:30px;width:200px;height:100px;animation-duration:96s;animation-delay:-60s;opacity:.8" viewBox="0 0 200 100"><use href="#cloud"/></svg>
+    <svg class="cloud" style="top:330px;width:150px;height:75px;animation-duration:72s;animation-delay:-45s;opacity:.65" viewBox="0 0 200 100"><use href="#cloud"/></svg>
+  </div>
+
+  <!-- صفحه شروع -->
+  <section id="s-start" class="screen on">
+    <div class="sun"></div>
+    <div class="st-title">
+      <h1>خلبان کوچولو</h1>
+      <div class="board">فرودگاه اعداد</div>
+      <p>تقریب به نزدیک‌ترین دهگان و نزدیک‌ترین صدگان</p>
+    </div>
+    <svg class="cruise" viewBox="0 0 220 110"><use href="#plane"/></svg>
+    <div class="ground"></div>
+    <svg class="tower" viewBox="0 0 120 300"><use href="#tower"/></svg>
+    <svg class="terminal" viewBox="0 0 360 130"><use href="#terminal"/></svg>
+    <div class="runway-s"></div>
+    <svg class="parked" viewBox="0 0 220 110"><use href="#plane"/></svg>
+    <button id="go" class="btn yellow" type="button">شروع پرواز <svg class="ic" style="stroke-width:2.4"><use href="#i-fly"/></svg></button>
+    <div class="credit">طراح: نیلوفر حیدرنژاد</div>
+    <button id="fs" class="btn white icon" type="button" aria-label="تمام‌صفحه" title="تمام‌صفحه"><svg class="ic"><use href="#i-fs"/></svg></button>
+  </section>
+
+  <!-- منوی اصلی -->
+  <section id="s-menu" class="screen">
+    <div class="hd">
+      <button id="m-back" class="btn white sm" type="button"><svg class="ic"><use href="#i-home"/></svg>صفحهٔ شروع</button>
+      <h2>پرواز را انتخاب کن</h2>
+      <span class="sp"></span>
+    </div>
+    <div class="cards">
+      <button class="mcard tens" data-mode="tens" type="button">
+        <span class="mc-ic"><svg viewBox="0 0 220 110"><use href="#plane"/></svg></span>
+        <span class="mc-t">پروازهای دهگانی</span>
+        <span class="mc-ex"><i>۶۷</i><svg class="ic"><use href="#i-arrow"/></svg><i class="to">۷۰</i></span>
+        <span class="mc-d">عددهای دو رقمی</span>
+      </button>
+      <button class="mcard hundreds" data-mode="hundreds" type="button">
+        <span class="mc-ic"><svg viewBox="0 0 220 110"><use href="#plane"/></svg></span>
+        <span class="mc-t">پروازهای صدگانی</span>
+        <span class="mc-ex"><i>۶۷۰</i><svg class="ic"><use href="#i-arrow"/></svg><i class="to">۷۰۰</i></span>
+        <span class="mc-d">عددهای سه رقمی</span>
+      </button>
+      <button class="mcard mixed" data-mode="mixed" type="button">
+        <span class="mc-ic"><svg viewBox="0 0 220 110"><use href="#plane"/></svg></span>
+        <span class="mc-t">پروازهای ترکیبی</span>
+        <span class="mc-ex q">دهگان یا صدگان؟</span>
+        <span class="mc-d">هر بار یک مقصد تازه</span>
+      </button>
+    </div>
+    <div class="credit">طراح: نیلوفر حیدرنژاد</div>
+    <div class="panel">
+      <div class="grid">
+        <div>
+          <div class="row"><label>تعداد سؤال برای هر گروه</label><div class="segs" id="sg-count"></div></div>
+          <div class="row"><label>ترتیب سؤال‌ها</label><div class="segs" id="sg-order"></div></div>
+          <div class="row"><label>زمان‌سنج (۳۰ ثانیه)</label><div class="segs" id="sg-timer"></div></div>
+        </div>
+        <div>
+          <div class="row"><label>تعداد گروه‌ها</label><div class="segs" id="sg-groups"></div></div>
+          <div class="row"><label>ستاره برای پاسخ اصلاح‌شده</label><div class="segs" id="sg-star"></div></div>
+        </div>
+      </div>
+      <div class="nrow"><label id="names-label">نام گروه‌ها</label><div id="names"></div></div>
+    </div>
+  </section>
+
+  <!-- بازی -->
+  <section id="s-game" class="screen">
+    <div id="topbar">
+      <div id="chips" class="chips"></div>
+      <div class="pill" id="progress"></div>
+      <div class="pill" id="timer"><svg class="ic"><use href="#i-clock"/></svg><span id="tnum"></span></div>
+      <button id="g-restart" class="btn white icon" type="button" aria-label="شروع مجدد" title="شروع مجدد"><svg class="ic"><use href="#i-redo"/></svg></button>
+      <button id="g-home" class="btn white icon" type="button" aria-label="بازگشت به منوی اصلی" title="بازگشت به منوی اصلی"><svg class="ic"><use href="#i-home"/></svg></button>
+    </div>
+    <div id="tbar"><div id="tfill"></div></div>
+
+    <div id="card">
+      <div id="stub"><small>عدد پرواز</small><div id="qnum"></div></div>
+      <div id="ins">
+        <div class="meta"><span class="tag" id="qturn"></span><span class="tag y" id="qchance"></span></div>
+        <div class="ask">این عدد را به نزدیک‌ترین <span class="kind" id="qkind"></span> تقریب بزن.</div>
+        <div class="sub" id="qsub"></div>
+      </div>
+    </div>
+
+    <div id="lp">
+      <div id="linebox"></div>
+      <div id="explain"></div>
+    </div>
+
+    <div id="rw"></div>
+    <button id="gL" class="gate" type="button"></button>
+    <button id="gR" class="gate" type="button"></button>
+    <svg id="flyplane" viewBox="0 0 220 110"><use href="#plane"/></svg>
+    <button id="nextBtn" class="btn green" type="button" hidden>پرواز بعدی <svg class="ic"><use href="#i-arrow"/></svg></button>
+    <div id="pop"><svg><use href="#i-star"/></svg><div id="poptxt">+۱</div></div>
+  </section>
+
+  <!-- پایان بازی -->
+  <section id="s-result" class="screen">
+    <h2>فرود موفقیت‌آمیز بود!</h2>
+    <div id="cert">
+      <div class="in">
+        <svg class="cs r" viewBox="0 0 24 24"><use href="#i-star"/></svg>
+        <div class="seal"><svg viewBox="0 0 24 24"><use href="#i-star"/></svg></div>
+        <svg class="cp" viewBox="0 0 220 110"><use href="#plane"/></svg>
+        <div class="c1">گواهینامهٔ پرواز</div>
+        <div class="c2">خلبان ماهر تقریب</div>
+        <div class="c3">این گواهینامه تقدیم می‌شود به</div>
+        <div class="c4" id="certName"></div>
+        <div class="c5" id="certText"></div>
+        <div class="c6"><span id="certDate"></span><span>برج مراقبت فرودگاه اعداد</span></div>
+      </div>
+    </div>
+    <div id="rank"></div>
+    <div class="credit">طراح: نیلوفر حیدرنژاد</div>
+    <div id="rhint">برای دیدن گواهینامهٔ هر گروه، نام آن را لمس کن.</div>
+    <div id="rbtns">
+      <button id="r-again" class="btn" type="button">پرواز دوباره</button>
+      <button id="r-print" class="btn yellow" type="button">چاپ گواهینامه</button>
+      <button id="r-menu" class="btn white" type="button">منوی اصلی</button>
+    </div>
+  </section>
+
+  <div id="modal" role="dialog" aria-modal="true">
+    <div id="mbox">
+      <div id="mtext"></div>
+      <div class="btns">
+        <button id="myes" class="btn" type="button">بله</button>
+        <button id="mno" class="btn white" type="button">نه، ادامه می‌دهم</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script>
+/*CORE_START*/
+/* هسته‌ی ریاضی: همه‌ی پاسخ‌ها با این توابع محاسبه می‌شوند، نه به‌صورت تصادفی */
+var FA_DIGITS = '۰۱۲۳۴۵۶۷۸۹';
+function fa(n){ return String(n).replace(/[0-9]/g, function(d){ return FA_DIGITS[+d]; }); }
+
+function roundToTen(n){ var u = n % 10; var base = n - u; return u >= 5 ? base + 10 : base; }
+function roundToHundred(n){ var r = n % 100; var base = n - r; return r >= 50 ? base + 100 : base; }
+function unitOf(kind){ return kind === 'hundred' ? 100 : 10; }
+function answerOf(n, kind){ return kind === 'hundred' ? roundToHundred(n) : roundToTen(n); }
+function analyze(n, kind){
+  var u = unitOf(kind);
+  var lo = n - (n % u);
+  var hi = lo + u;
+  var dLo = n - lo, dHi = hi - n;
+  return { lo: lo, hi: hi, dLo: dLo, dHi: dHi, tie: dLo === dHi, answer: answerOf(n, kind) };
+}
+
+function shuffle(arr){
+  var a = arr.slice();
+  for (var i = a.length - 1; i > 0; i--){
+    var j = Math.floor(Math.random() * (i + 1));
+    var t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+/* دو رقمی‌ها (بدون مضرب ۱۰) */
+function tensPool(){ var a = []; for (var n = 11; n <= 99; n++) if (n % 10 !== 0) a.push(n); return a; }
+/* سه رقمی‌ها برای بخش ترکیبی (تقریب به دهگان، بدون مضرب ۱۰) */
+function tensPool3(){ var a = []; for (var n = 101; n <= 999; n++) if (n % 10 !== 0) a.push(n); return a; }
+/* سه رقمی‌های ده‌تایی (بدون مضرب ۱۰۰) تا روی خط اعداد با فاصله‌های ده‌تایی بنشینند */
+function hundredsPool(){ var a = []; for (var n = 110; n <= 990; n += 10) if (n % 100 !== 0) a.push(n); return a; }
+
+function gapRatio(q){ var a = analyze(q.n, q.kind); return Math.abs(a.dLo - a.dHi) / unitOf(q.kind); }
+
+function buildQuestions(mode, total, order){
+  var items = [];
+  if (mode === 'tens'){
+    items = shuffle(tensPool()).slice(0, total).map(function(n){ return { n: n, kind: 'ten' }; });
+  } else if (mode === 'hundreds'){
+    items = shuffle(hundredsPool()).slice(0, total).map(function(n){ return { n: n, kind: 'hundred' }; });
+  } else {
+    var nH = Math.floor(total / 2), nT = total - nH;
+    var hs = shuffle(hundredsPool()).slice(0, nH).map(function(n){ return { n: n, kind: 'hundred' }; });
+    var A = shuffle(tensPool()), B = shuffle(tensPool3()), ts = [];
+    while (ts.length < nT){
+      var useA = A.length > 0 && (Math.random() < 0.6 || B.length === 0);
+      ts.push({ n: (useA ? A : B).pop(), kind: 'ten' });
+    }
+    items = shuffle(hs.concat(ts));
+  }
+  if (order === 'easy'){
+    items = shuffle(items);
+    items.sort(function(x, y){ return gapRatio(y) - gapRatio(x); });
+  }
+  return items;
+}
+
+/* بررسی خودکار: مقایسه با روش «فاصله تا دو سر بازه» */
+function verifyMath(){
+  for (var n = 1; n <= 999; n++){
+    var kinds = ['ten', 'hundred'];
+    for (var k = 0; k < kinds.length; k++){
+      var kind = kinds[k], u = unitOf(kind);
+      var lo = n - n % u, hi = lo + u, dLo = n - lo, dHi = hi - n;
+      var expected = dLo < dHi ? lo : hi;
+      if (answerOf(n, kind) !== expected) return false;
+      var a = analyze(n, kind);
+      if (a.answer !== expected || a.dLo + a.dHi !== u) return false;
+    }
+  }
+  return roundToTen(67) === 70 && roundToTen(64) === 60 && roundToTen(65) === 70 &&
+         roundToHundred(670) === 700 && roundToHundred(649) === 600 && roundToHundred(650) === 700;
+}
+/*CORE_END*/
+
+(function(){
+'use strict';
+var $ = function(id){ return document.getElementById(id); };
+if (!verifyMath() && window.console) console.error('خطا در بررسی ریاضی');
+
+var TIME = 30;
+var MODE_NAMES = { tens: 'پروازهای دهگانی', hundreds: 'پروازهای صدگانی', mixed: 'پروازهای ترکیبی' };
+var M = { perGroup: 10, order: 'random', timer: true, starFix: false, groups: 1,
+          names: ['گروه ۱', 'گروه ۲', 'گروه ۳', 'گروه ۴'] };
+var S = { mode: 'tens', groups: [], questions: [], qi: 0, gi: 0, attempt: 0, locked: false,
+          timeLeft: 0, tid: null, total: 0, perGroup: 10, cur: null, an: null, paused: false, yes: null, certIdx: 0 };
+
+function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function show(id){ document.querySelectorAll('.screen').forEach(function(e){ e.classList.toggle('on', e.id === id); }); }
+
+/* مقیاس‌دهی صحنه ۱۶:۹ */
+function fit(){
+  var s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
+  $('stage').style.transform = 'translate(-50%,-50%) scale(' + s + ')';
+}
+window.addEventListener('resize', fit); fit();
+
+/* ---------- منو و تنظیمات ---------- */
+function seg(id, opts, key, after){
+  var el = $(id); el.innerHTML = '';
+  opts.forEach(function(o){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'seg' + (M[key] === o.v ? ' on' : '');
+    b.textContent = o.t;
+    b.addEventListener('click', function(){ M[key] = o.v; seg(id, opts, key, after); if (after) after(); });
+    el.appendChild(b);
+  });
+}
+function buildNames(){
+  var box = $('names'); box.innerHTML = '';
+  for (var i = 0; i < M.groups; i++){
+    (function(i){
+      var inp = document.createElement('input');
+      inp.type = 'text'; inp.maxLength = 14; inp.value = M.names[i];
+      inp.setAttribute('aria-label', 'نام گروه ' + fa(i + 1));
+      inp.addEventListener('input', function(){ M.names[i] = inp.value; });
+      box.appendChild(inp);
+    })(i);
+  }
+  $('names-label').textContent = M.groups === 1 ? 'نام خلبان یا گروه' : 'نام گروه‌ها';
+}
+function buildMenu(){
+  seg('sg-count', [5, 10, 15].map(function(v){ return { v: v, t: fa(v) }; }), 'perGroup');
+  seg('sg-order', [{ v: 'random', t: 'تصادفی' }, { v: 'easy', t: 'از آسان به سخت' }], 'order');
+  seg('sg-timer', [{ v: true, t: 'روشن' }, { v: false, t: 'خاموش' }], 'timer');
+  seg('sg-groups', [1, 2, 3, 4].map(function(v){ return { v: v, t: fa(v) }; }), 'groups', buildNames);
+  seg('sg-star', [{ v: false, t: 'ندارد' }, { v: true, t: 'دارد' }], 'starFix');
+  buildNames();
+}
+
+/* ---------- شروع بازی ---------- */
+function startGame(mode){
+  S.mode = mode; S.perGroup = M.perGroup;
+  S.groups = [];
+  for (var i = 0; i < M.groups; i++){
+    var nm = (M.names[i] || '').trim() || ('گروه ' + fa(i + 1));
+    S.groups.push({ name: nm, stars: 0, first: 0, fixed: 0, missed: 0 });
+  }
+  S.total = S.perGroup * M.groups;
+  S.questions = buildQuestions(mode, S.total, M.order);
+  S.qi = 0;
+  show('s-game');
+  renderQ();
+}
+
+function renderChips(){
+  $('chips').innerHTML = S.groups.map(function(g, i){
+    return '<div class="chip' + (i === S.gi ? ' on' : '') + '"><span class="nm">' + esc(g.name) +
+      '</span><span class="st"><svg><use href="#i-star"/></svg>' + fa(g.stars) + '</span></div>';
+  }).join('');
+}
+function setChance(n){ $('qchance').textContent = 'فرصت اصلاح: ' + fa(n); }
+function setGate(el, val, a){
+  el.dataset.val = val;
+  el.className = 'gate ' + (val === a.lo ? 'lo' : 'hi');
+  el.innerHTML = '<small>فرودگاه</small><b>' + fa(val) + '</b><span class="mk"></span>';
+}
+function gateWith(val){ return +$('gL').dataset.val === val ? $('gL') : $('gR'); }
+function feedback(msg, type){ var s = $('qsub'); s.className = 'sub ' + (type || ''); s.textContent = msg; }
+
+function renderQ(){
+  var q = S.questions[S.qi], a = analyze(q.n, q.kind);
+  S.gi = S.qi % S.groups.length; S.attempt = 0; S.locked = false; S.cur = q; S.an = a;
+  $('s-game').classList.remove('locked');
+  var p = $("flyplane");
+  if (p.getAnimations) p.getAnimations().forEach(function(x){ x.cancel(); });
+  $('qnum').textContent = fa(q.n);
+  $('qkind').textContent = q.kind === 'hundred' ? 'صدگان' : 'دهگان';
+  $('qturn').textContent = 'نوبت: ' + S.groups[S.gi].name;
+  setChance(1);
+  feedback('کدام فرودگاه نزدیک‌تر است؟', '');
+  $('progress').textContent = 'پرواز ' + fa(S.qi + 1) + ' از ' + fa(S.total);
+  var flip = Math.random() < 0.5;
+  var v = flip ? [a.hi, a.lo] : [a.lo, a.hi];
+  setGate($('gL'), v[0], a); setGate($('gR'), v[1], a);
+  $('linebox').innerHTML = '<div class="ph">پس از انتخاب مقصد، خط اعداد را می‌بینی و فاصله‌ها را مقایسه می‌کنی.</div>';
+  $('explain').innerHTML = '';
+  $('nextBtn').hidden = true;
+  renderChips();
+  startTimer();
+}
+
+/* ---------- زمان‌سنج ---------- */
+function drawTimer(){
+  var t = Math.max(0, S.timeLeft);
+  $('tnum').textContent = fa(t);
+  $('tfill').style.transform = 'scaleX(' + (t / TIME) + ')';
+  $('timer').classList.toggle('low', t <= 10);
+}
+function runTimer(){
+  if (S.tid) clearInterval(S.tid);
+  S.tid = setInterval(function(){
+    S.timeLeft--; drawTimer();
+    if (S.timeLeft <= 0){ stopTimer(); timeUp(); }
+  }, 1000);
+}
+function stopTimer(){ if (S.tid){ clearInterval(S.tid); S.tid = null; } }
+function startTimer(){
+  stopTimer();
+  var on = M.timer;
+  $('timer').style.display = on ? '' : 'none';
+  $('tbar').style.display = on ? '' : 'none';
+  if (!on) return;
+  S.timeLeft = TIME; drawTimer(); runTimer();
+}
+
+/* ---------- خط اعداد ---------- */
+function lineSVG(q, a, phase){
+  var step = (a.hi - a.lo) / 10, X0 = 62, DX = 87.6, Y = 108;
+  var xi = function(v){ return X0 + ((v - a.lo) / step) * DX; };
+  var xl = xi(a.lo), xh = xi(a.hi), xn = xi(q.n);
+  var fin = phase === 'final';
+  var near = a.tie ? 'hi' : (a.dLo < a.dHi ? 'lo' : 'hi');
+  var s = '<svg viewBox="0 0 1000 176" width="1000" height="176" role="img" aria-label="خط اعداد">';
+  s += '<line x1="' + xl + '" y1="' + Y + '" x2="' + xh + '" y2="' + Y + '" stroke="#17405A" stroke-width="5" stroke-linecap="round"/>';
+  s += '<line x1="' + xl + '" y1="' + Y + '" x2="' + xn + '" y2="' + Y + '" stroke="#27B5B0" stroke-width="' + (fin && near === 'lo' ? 15 : 10) + '" stroke-linecap="round" opacity="' + (fin && near !== 'lo' ? .45 : 1) + '"/>';
+  s += '<line x1="' + xn + '" y1="' + Y + '" x2="' + xh + '" y2="' + Y + '" stroke="#FFC933" stroke-width="' + (fin && near === 'hi' ? 15 : 10) + '" stroke-linecap="round" opacity="' + (fin && near !== 'hi' ? .45 : 1) + '"/>';
+  for (var i = 0; i <= 10; i++){
+    var v = a.lo + i * step, x = xi(v), end = (i === 0 || i === 10), isN = Math.abs(v - q.n) < 1e-9;
+    s += '<line x1="' + x + '" y1="' + (Y - (end ? 20 : 12)) + '" x2="' + x + '" y2="' + (Y + (end ? 20 : 12)) + '" stroke="#17405A" stroke-width="' + (end ? 6 : 4) + '" stroke-linecap="round"/>';
+    if (end){
+      var isAns = fin && ((i === 0 && near === 'lo') || (i === 10 && near === 'hi'));
+      var fill = isAns ? '#5DBB82' : (i === 0 ? '#27B5B0' : '#FFC933');
+      var stroke = isAns ? '#2E7A4C' : '#17405A';
+      var tc = (isAns || i === 0) ? '#fff' : '#17405A';
+      s += '<rect x="' + (x - 50) + '" y="128" width="100" height="44" rx="14" fill="' + fill + '" stroke="' + stroke + '" stroke-width="4"/>';
+      s += '<text x="' + x + '" y="160" text-anchor="middle" font-size="30" font-weight="900" fill="' + tc + '">' + fa(v) + '</text>';
+    } else if (isN){
+      s += '<rect x="' + (x - 38) + '" y="130" width="76" height="40" rx="12" fill="#fff" stroke="#17405A" stroke-width="4"/>';
+      s += '<text x="' + x + '" y="159" text-anchor="middle" font-size="28" font-weight="900" fill="#17405A">' + fa(v) + '</text>';
+    } else {
+      s += '<text x="' + x + '" y="158" text-anchor="middle" font-size="24" font-weight="700" fill="#4F7489">' + fa(v) + '</text>';
+    }
+  }
+  var by = 70;
+  function bracket(x1, x2, color, label, strong){
+    var mid = (x1 + x2) / 2;
+    return '<path d="M' + x1 + ' ' + (by + 8) + 'V' + by + 'H' + x2 + 'V' + (by + 8) + '" fill="none" stroke="' + color + '" stroke-width="' + (strong ? 8 : 5) + '" stroke-linecap="round" stroke-linejoin="round"/>' +
+           '<rect x="' + (mid - 34) + '" y="' + (by - 44) + '" width="68" height="38" rx="12" fill="#fff" stroke="' + color + '" stroke-width="4"/>' +
+           '<text x="' + mid + '" y="' + (by - 15) + '" text-anchor="middle" font-size="26" font-weight="900" fill="#17405A">' + fa(label) + '</text>';
+  }
+  s += bracket(xl + 4, xn - 4, '#1AA09B', a.dLo, fin && near === 'lo');
+  s += bracket(xn + 4, xh - 4, '#E0A800', a.dHi, fin && near === 'hi');
+  s += '<circle cx="' + xn + '" cy="' + Y + '" r="16" fill="#fff" stroke="#17405A" stroke-width="5"/><circle cx="' + xn + '" cy="' + Y + '" r="6" fill="#EF8A80"/>';
+  return s + '</svg>';
+}
+function explainFinal(q, a){
+  var nf = fa(q.n), lo = fa(a.lo), hi = fa(a.hi), dl = fa(a.dLo), dh = fa(a.dHi);
+  var isH = q.kind === 'hundred';
+  var rem = isH ? q.n % 100 : q.n % 10;
+  var remTxt = isH ? fa(String(rem).padStart(2, '0')) : fa(rem);
+  var part = isH ? 'دو رقم آخر' : 'رقم یکان';
+  var limit = isH ? fa(50) : fa(5);
+  var v, r;
+  if (a.tie){
+    v = nf + ' درست وسط ' + lo + ' و ' + hi + ' است (فاصله از هر دو ' + dl + ').';
+    r = part + ' ' + remTxt + ' است؛ در حالت وسط، به عدد بزرگ‌تر تقریب می‌زنیم: ' + hi + '.';
+  } else if (a.dLo < a.dHi){
+    v = nf + ' به ' + lo + ' نزدیک‌تر است (فاصله ' + dl + ' در برابر ' + dh + ').';
+    r = part + ' ' + remTxt + ' است؛ کمتر از ' + limit + ' است، پس به پایین تقریب می‌زنیم: ' + lo + '.';
+  } else {
+    v = nf + ' به ' + hi + ' نزدیک‌تر است (فاصله ' + dh + ' در برابر ' + dl + ').';
+    r = part + ' ' + remTxt + ' است؛ ' + limit + ' یا بیشتر است، پس به بالا تقریب می‌زنیم: ' + hi + '.';
+  }
+  return '<p class="v">' + v + '</p><p>' + r + '</p>';
+}
+function explainHint(q, a){
+  var nf = fa(q.n), lo = fa(a.lo), hi = fa(a.hi);
+  var v = 'فاصلهٔ ' + nf + ' تا ' + lo + ' برابر ' + fa(a.dLo) + ' است و تا ' + hi + ' برابر ' + fa(a.dHi) + '.';
+  var r = a.tie ? 'فاصله‌ها برابرند! وقتی عدد درست وسط است، به عدد بزرگ‌تر تقریب می‌زنیم.' : 'کدام فاصله کوتاه‌تر است؟ همان مقصد درست است.';
+  return '<p class="v">' + v + '</p><p>' + r + '</p>';
+}
+function showFinal(){ $('linebox').innerHTML = lineSVG(S.cur, S.an, 'final'); $('explain').innerHTML = explainFinal(S.cur, S.an); }
+function showHint(){ $('linebox').innerHTML = lineSVG(S.cur, S.an, 'hint'); $('explain').innerHTML = explainHint(S.cur, S.an); }
+
+/* ---------- پاسخ‌دادن ---------- */
+function markGate(el, state){
+  el.classList.remove('ok', 'bad'); void el.offsetWidth; el.classList.add(state);
+  el.querySelector('.mk').innerHTML = '<svg class="ic"><use href="#' + (state === 'ok' ? 'i-check' : 'i-cross') + '"/></svg>';
+}
+function flyTo(gateEl){
+  var p = $("flyplane"); if (!p.animate) return;
+  var left = gateEl.id === 'gL', dx = left ? -225 : 225, f = left ? -1 : 1;
+  p.animate([
+    { transform: 'translate(0px,0px) scaleX(' + f + ') rotate(0deg)' },
+    { transform: 'translate(' + (dx * 0.45) + 'px,-58px) scaleX(' + f + ') rotate(-10deg)', offset: 0.45 },
+    { transform: 'translate(' + (dx * 0.85) + 'px,-28px) scaleX(' + f + ') rotate(6deg)', offset: 0.8 },
+    { transform: 'translate(' + dx + 'px,0px) scaleX(' + f + ') rotate(0deg)' }
+  ], { duration: 1700, easing: 'ease-in-out', fill: 'forwards' });
+}
+function wobble(){
+  var p = $("flyplane"); if (!p.animate) return;
+  p.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-7deg) translateY(-6px)' }, { transform: 'rotate(6deg)' }, { transform: 'rotate(0)' }], { duration: 520 });
+}
+function starPop(){ var el = $('pop'); el.classList.remove('go'); void el.offsetWidth; el.classList.add('go'); }
+function endQ(){
+  S.locked = true; $('s-game').classList.add('locked');
+  var last = S.qi >= S.total - 1;
+  $('nextBtn').innerHTML = (last ? 'پایان و گواهینامه' : 'پرواز بعدی') + ' <svg class="ic"><use href="#i-arrow"/></svg>';
+  $('nextBtn').hidden = false;
+  renderChips();
+}
+function choose(el){
+  if (S.locked) return;
+  var a = S.an, g = S.groups[S.gi], val = +el.dataset.val;
+  S.attempt++; stopTimer();
+  if (val === a.answer){
+    markGate(el, 'ok');
+    if (S.attempt === 1){ g.stars++; g.first++; feedback('آفرین! فرود موفق بود. یک ستاره گرفتی.', 'ok'); starPop(); }
+    else {
+      g.fixed++;
+      if (M.starFix){ g.stars++; feedback('عالی! پاسخت را اصلاح کردی و یک ستاره گرفتی.', 'ok'); starPop(); }
+      else feedback('عالی! پاسخت را اصلاح کردی.', 'ok');
+    }
+    setChance(S.attempt === 1 ? 1 : 0);
+    showFinal(); flyTo(el); endQ();
+  } else if (S.attempt === 1){
+    markGate(el, 'bad');
+    feedback('اشتباه شد؛ فاصله‌ها را روی خط اعداد ببین و دوباره انتخاب کن.', 'bad');
+    showHint(); wobble();
+  } else {
+    g.missed++; markGate(el, 'bad');
+    var right = gateWith(a.answer); markGate(right, 'ok');
+    setChance(0);
+    feedback('این بار هم درست نشد؛ مقصد درست ' + fa(a.answer) + ' بود.', 'bad');
+    showFinal(); flyTo(right); endQ();
+  }
+}
+function timeUp(){
+  if (S.locked || S.attempt > 0) return;
+  var a = S.an, g = S.groups[S.gi];
+  g.missed++;
+  var right = gateWith(a.answer); markGate(right, 'ok');
+  setChance(0);
+  feedback('زمان تمام شد؛ مقصد درست ' + fa(a.answer) + ' بود.', 'bad');
+  showFinal(); flyTo(right); endQ();
+}
+function next(){
+  S.qi++;
+  if (S.qi >= S.total) finish(); else renderQ();
+}
+
+/* ---------- پایان و گواهینامه ---------- */
+function finish(){
+  stopTimer(); show('s-result');
+  var idx = S.groups.map(function(g, i){ return i; });
+  idx.sort(function(x, y){
+    var a = S.groups[x], b = S.groups[y];
+    return (b.stars - a.stars) || (b.first - a.first) || (x - y);
+  });
+  var html = '', rankNo = 0, prev = null;
+  idx.forEach(function(gi, pos){
+    var g = S.groups[gi], key = g.stars + ':' + g.first;
+    if (key !== prev){ rankNo = pos + 1; prev = key; }
+    html += '<button type="button" class="rk" data-i="' + gi + '"><span class="no">' + fa(rankNo) + '</span>' +
+      '<span class="rn"><span>' + esc(g.name) + '</span><small>درست: ' + fa(g.first + g.fixed) + ' از ' + fa(S.perGroup) +
+      '، اصلاح‌شده: ' + fa(g.fixed) + '</small></span><span class="rs"><svg><use href="#i-star"/></svg>' + fa(g.stars) + '</span></button>';
+  });
+  $('rank').innerHTML = html;
+  $('rank').querySelectorAll('.rk').forEach(function(b){
+    b.addEventListener('click', function(){ S.certIdx = +b.dataset.i; renderCert(); });
+  });
+  $('rhint').style.visibility = S.groups.length > 1 ? 'visible' : 'hidden';
+  S.certIdx = idx[0];
+  renderCert();
+}
+function renderCert(){
+  var g = S.groups[S.certIdx];
+  $('rank').querySelectorAll('.rk').forEach(function(b){ b.classList.toggle('on', +b.dataset.i === S.certIdx); });
+  $('certName').textContent = g.name;
+  $('certText').textContent = 'برای فرود درست در ' + fa(g.first + g.fixed) + ' پرواز از ' + fa(S.perGroup) +
+    ' پرواز (' + MODE_NAMES[S.mode] + ') و کسب ' + fa(g.stars) + ' ستاره';
+  var d = ''; try { d = new Date().toLocaleDateString('fa-IR'); } catch (e) {}
+  $('certDate').textContent = d;
+}
+
+/* ---------- پنجره تأیید ---------- */
+function ask(text, yes){
+  $('mtext').textContent = text; S.yes = yes;
+  S.paused = !!S.tid; stopTimer();
+  $('modal').classList.add('on');
+}
+$('mno').addEventListener('click', function(){
+  $('modal').classList.remove('on');
+  if (S.paused && !S.locked && S.attempt === 0) runTimer();
+  S.paused = false;
+});
+$('myes').addEventListener('click', function(){
+  $('modal').classList.remove('on'); S.paused = false;
+  if (S.yes) S.yes();
+});
+
+/* ---------- اتصال دکمه‌ها ---------- */
+$('go').addEventListener('click', function(){ show('s-menu'); });
+$('m-back').addEventListener('click', function(){ show('s-start'); });
+document.querySelectorAll('.mcard').forEach(function(b){ b.addEventListener('click', function(){ startGame(b.dataset.mode); }); });
+$('gL').addEventListener('click', function(){ choose($('gL')); });
+$('gR').addEventListener('click', function(){ choose($('gR')); });
+$('nextBtn').addEventListener('click', next);
+$('g-restart').addEventListener('click', function(){ ask('بازی از ابتدا و با همین تنظیمات شروع شود؟ امتیازها پاک می‌شوند.', function(){ startGame(S.mode); }); });
+$('g-home').addEventListener('click', function(){ ask('به منوی اصلی برگردیم؟ امتیازهای این دور پاک می‌شوند.', function(){ stopTimer(); show('s-menu'); }); });
+$('r-again').addEventListener('click', function(){ startGame(S.mode); });
+$('r-menu').addEventListener('click', function(){ show('s-menu'); });
+$('r-print').addEventListener('click', function(){ window.print(); });
+var fsBtn = $('fs');
+if (!document.documentElement.requestFullscreen) fsBtn.style.display = 'none';
+fsBtn.addEventListener('click', function(){
+  try {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else document.documentElement.requestFullscreen();
+  } catch (e) {}
+});
+
+buildMenu();
+})();
+</script>
+</body>
+</html>
